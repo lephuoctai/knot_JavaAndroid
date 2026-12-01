@@ -62,6 +62,7 @@ public final class PrototypeStore {
     private static final Object CACHE_LOCK=new Object();
     private static long refreshGeneration;
     private String identity(){return BuildConfig.KNOT_API_URL+"|"+prefs.getString("email","")+"|"+journeyId()+"|"+token();}
+    public String sessionFingerprint(){return OfflineTimeline.digest(identity());}
     public String syncNotice="";
     public boolean needsRefresh(){return prefs.getBoolean("timelineDirty",false);}
     public List<Knot> cachedKnots() throws JSONException {
@@ -190,6 +191,20 @@ public final class PrototypeStore {
     public void leaveJourney(){synchronized(CACHE_LOCK){clearOffline();prefs.edit().remove("journeyId").remove("journeyCode").remove("pendingId").remove("pendingFingerprint").commit();}}
     public void leaveScreen(){synchronized(CACHE_LOCK){clearOffline();prefs.edit().clear().commit();}}
     private void clearOffline(){refreshGeneration++;OfflineTimeline.clear(context);}
+    public void registerPush(String installation,String fcmToken,boolean newKnot,boolean remind){
+        try{request("POST","/v1/push/device",new JSONObject().put("installationId",installation).put("token",fcmToken)
+            .put("platform","android").put("newKnot",newKnot).put("remind",remind),token());}
+        catch(JSONException e){throw new IllegalStateException(e);}
+    }
+    public void unregisterPush(String installation){
+        try{request("DELETE","/v1/push/device",new JSONObject().put("installationId",installation),token());}
+        catch(JSONException e){throw new IllegalStateException(e);}
+    }
+    public JSONObject share(String knotId, Boolean enabled) {
+        String path="/v1/journeys/"+journeyId()+(knotId==null?"":"/knots/"+knotId)+"/share";
+        try {return request(enabled==null?"GET":"POST",path,enabled==null?null:new JSONObject().put("enabled",enabled),token());}
+        catch(JSONException e){throw new IllegalStateException(e);}
+    }
     public JSONObject prepareDeparture(boolean logout){
         try{return request("POST","/v1/journeys/"+journeyId()+"/leave-preview",
                 new JSONObject().put("action",logout?"logout":"switch"),token());}

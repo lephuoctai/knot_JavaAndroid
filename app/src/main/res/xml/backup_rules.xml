@@ -7,6 +7,7 @@
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="knot_client_session.xml" />
+    <exclude domain="sharedpref" path="knot_push.xml" />
     <exclude domain="file" path="offline/" />
     <!--
    <include domain="sharedpref" path="."/>

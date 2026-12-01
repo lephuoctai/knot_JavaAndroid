@@ -83,12 +83,14 @@ public class LoginActivity extends AppCompatActivity {
     private void execute(Runnable action, Runnable success) {
         if (busy) return;
         busy = true;
+        LoadingIndicator loading = LoadingIndicator.show(this);
         binding.signIn.setEnabled(false); binding.secondaryAction.setEnabled(false);
         executor.execute(() -> {
             String error = null;
             try { action.run(); } catch (RuntimeException failure) { error = failure.getMessage(); }
             final String message = error;
             runOnUiThread(() -> {
+                loading.hide();
                 if (isDestroyed() || isFinishing()) return;
                 busy = false;
                 binding.signIn.setEnabled(true); binding.secondaryAction.setEnabled(true);

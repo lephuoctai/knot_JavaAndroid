@@ -41,8 +41,8 @@ android {
         buildConfigField("String", "SUPABASE_URL", configuredString(supabaseUrl.get()))
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", configuredString(supabaseKey.get()))
         buildConfigField("String", "KNOT_API_URL", configuredString(knotApiUrl.get()))
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -66,6 +66,8 @@ android {
 }
 
 dependencies {
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation("com.google.firebase:firebase-messaging")
     implementation(libs.appcompat)
     implementation(libs.material)
     implementation(libs.activity)

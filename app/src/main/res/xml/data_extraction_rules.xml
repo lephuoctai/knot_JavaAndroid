@@ -6,6 +6,7 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="knot_client_session.xml" />
+        <exclude domain="sharedpref" path="knot_push.xml" />
         <exclude domain="file" path="offline/" />
         <!-- TODO: Use <include> and <exclude> to control what is backed up.
         <include .../>
@@ -14,6 +15,7 @@
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="knot_client_session.xml" />
+        <exclude domain="sharedpref" path="knot_push.xml" />
         <exclude domain="file" path="offline/" />
     </device-transfer>
     <!--

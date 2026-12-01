@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/previewRoot" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#AD000000" android:padding="12dp">
+    <LinearLayout android:id="@+id/previewGroup" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="center" android:orientation="vertical" android:gravity="center_horizontal">
+        <FrameLayout android:id="@+id/previewCloseRow" android:layout_width="match_parent" android:layout_height="48dp">
+            <Button android:id="@+id/previewClose" android:layout_width="48dp" android:layout_height="48dp"
+                android:layout_gravity="end" android:text="×" android:textSize="28sp" android:padding="0dp"
+                android:contentDescription="Đóng preview" android:minWidth="0dp" android:minHeight="0dp" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/previewCard" android:layout_width="match_parent" android:layout_height="400dp" android:layout_marginTop="12dp">
+            <LinearLayout android:id="@+id/previewFront" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:orientation="vertical" android:padding="10dp">
+                <FrameLayout android:id="@+id/previewPhotoButton" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="1" android:focusable="true" android:clickable="true" android:contentDescription="Lật thẻ để đọc lời nhắn">
+                    <ImageView android:id="@+id/previewImage" android:layout_width="match_parent" android:layout_height="match_parent"
+                        android:scaleType="fitCenter" android:importantForAccessibility="no" />
+                    <TextView android:id="@+id/previewImageError" android:layout_width="match_parent" android:layout_height="match_parent"
+                        android:gravity="center" android:background="#FFF8F3F4" android:textColor="#35343B" android:textSize="14sp"
+                        android:text="Chưa tải được ảnh. Bạn vẫn có thể lật thẻ đọc lời nhắn." android:visibility="gone" />
+                </FrameLayout>
+                <LinearLayout android:id="@+id/previewFlip" android:layout_width="match_parent" android:layout_height="78dp"
+                    android:paddingStart="7dp" android:paddingEnd="7dp" android:orientation="vertical" android:gravity="center_vertical"
+                    android:focusable="true" android:clickable="true" android:contentDescription="Lật thẻ để đọc lời nhắn">
+                    <TextView android:id="@+id/previewDate" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textSize="21sp" android:textStyle="italic" android:textColor="#35343B" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp"
+                        android:text="⇄ Ấn vào để lật mặt sau" android:textSize="14sp" android:textColor="#66616A" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/previewBack" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:orientation="vertical" android:padding="20dp" android:visibility="gone">
+                <TextView android:id="@+id/previewBackDate" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textColor="#35343B" android:textSize="21sp" android:textStyle="italic" />
+                <ScrollView android:id="@+id/previewCaptionScroll" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="1" android:layout_marginTop="12dp" android:fillViewport="false">
+                    <TextView android:id="@+id/previewCaption" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textSize="18sp" android:textColor="#35343B" android:lineSpacingMultiplier="1.3" android:focusable="true" />
+                </ScrollView>
+                <Button android:id="@+id/previewReturn" android:layout_width="match_parent" android:layout_height="48dp"
+                    android:padding="0dp" android:gravity="start|center_vertical" android:text="⇄ Ấn vào để xem ảnh" android:textAllCaps="false"
+                    android:textColor="#66616A" android:textSize="14sp" android:background="@android:color/transparent" />
+            </LinearLayout>
+        </FrameLayout>
+        <LinearLayout android:id="@+id/previewSharePanel" android:layout_width="match_parent" android:layout_height="94dp"
+            android:layout_marginTop="12dp" android:padding="14dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageButton android:id="@+id/previewShare" android:layout_width="64dp" android:layout_height="64dp"
+                android:padding="16dp" android:src="@android:drawable/ic_menu_share" android:contentDescription="Chia sẻ Knot" />
+            <View android:layout_width="1dp" android:layout_height="44dp" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:background="#FAC5CF" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cho phép xem" android:textSize="17sp" android:textColor="#35343B" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Qua link Knot này" android:textSize="12sp" android:textColor="#66616A" />
+            </LinearLayout>
+            <Switch android:id="@+id/previewPermission" android:layout_width="58dp" android:layout_height="48dp"
+                android:contentDescription="Cho phép xem qua link Knot này" android:showText="false" />
+        </LinearLayout>
+        <TextView android:id="@+id/previewStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="3" android:gravity="center" android:textSize="13sp" android:textColor="#FFFFFF" android:accessibilityLiveRegion="polite" />
+        <Button android:id="@+id/previewRetry" android:layout_width="wrap_content" android:layout_height="48dp" android:text="Thử lại" android:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>

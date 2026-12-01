@@ -22,9 +22,12 @@ public class MainActivity extends AppCompatActivity {
     private PrototypeStore store;
     private final java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newSingleThreadExecutor();
     private boolean reloading;
+    private Toast syncToast;
+    private String pushEvent;
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         store = new PrototypeStore(this);
+        pushEvent=PushNotifications.clickEvent(getIntent(),store);
         if (!store.hasEmail() || store.journey().isEmpty()) {
             startActivity(new Intent(this, LoginActivity.class)); finish(); return;
         }
@@ -51,31 +54,13 @@ public class MainActivity extends AppCompatActivity {
         adapter.setOnPreviewClick(this::showPreview);
     }
     private void showPreview(com.taile.knot.data.model.Knot knot) {
-        android.widget.LinearLayout content = new android.widget.LinearLayout(this);
-        content.setOrientation(android.widget.LinearLayout.VERTICAL);
-        content.setPadding(24, 12, 24, 24);
-        android.widget.ImageView image = new android.widget.ImageView(this);
-        image.setAdjustViewBounds(true);
-        image.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        com.bumptech.glide.Glide.with(this).load(knot.getImageUrl()).into(image);
-        content.addView(image, new android.widget.LinearLayout.LayoutParams(-1, -2));
-        android.widget.TextView text = new android.widget.TextView(this);
-        text.setText(new java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault())
-                .format(new java.util.Date(knot.getMemoryDate())) + "\n\n" + knot.getDescription());
-        text.setTextSize(16);
-        text.setPadding(0, 16, 0, 0);
-        content.addView(text);
-        android.widget.ScrollView scroll=new android.widget.ScrollView(this);
-        scroll.addView(content);
-        androidx.appcompat.app.AlertDialog dialog=new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setView(scroll).setPositiveButton("Đóng", null).create();
-        dialog.show();
-        if(dialog.getWindow()!=null)dialog.getWindow().setLayout(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                (int)(getResources().getDisplayMetrics().heightPixels*0.9f));
+        if(syncToast!=null)syncToast.cancel();
+        if(getSupportFragmentManager().findFragmentByTag(MemoryPreviewDialog.TAG)==null)
+            MemoryPreviewDialog.create(knot,store).show(getSupportFragmentManager(),MemoryPreviewDialog.TAG);
     }
     @Override protected void onResume() {
         super.onResume();
+        PushNotifications.sync(this,false);
         if(viewModel==null||reloading)return;
         executor.execute(() -> {
             try {
@@ -83,7 +68,7 @@ public class MainActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     if(isDestroyed()||isFinishing())return;
                     if(cached!=null)viewModel.setKnots(cached);
-                    if(cached==null||store.needsRefresh())reload();
+                    reload();
                 });
             }catch(org.json.JSONException error){runOnUiThread(this::reload);}
         });
@@ -91,19 +76,31 @@ public class MainActivity extends AppCompatActivity {
     private void reload() {
         if (viewModel == null || reloading) return;
         reloading = true;
+        LoadingIndicator loading = LoadingIndicator.show(this);
         executor.execute(() -> {
             try {
                 java.util.List<com.taile.knot.data.model.Knot> knots = store.knots();
                 runOnUiThread(() -> {
                     reloading = false;
+                    loading.hide();
                     if (!isDestroyed() && !isFinishing()) {
                         viewModel.setKnots(knots);
-                        Toast.makeText(this,store.syncNotice,Toast.LENGTH_SHORT).show();
+                        if(pushEvent!=null){
+                            String event=pushEvent;pushEvent=null;
+                            if(!event.equals(PushNotifications.prefs(this).getString("lastClick",""))){
+                                PushNotifications.prefs(this).edit().putString("lastClick",event).apply();
+                                binding.rvTimeline.post(()->binding.rvTimeline.scrollToPosition(binding.rvTimeline.getAdapter().getItemCount()-1));
+                            }
+                        }
+                        if(getSupportFragmentManager().findFragmentByTag(MemoryPreviewDialog.TAG)==null){
+                            syncToast=Toast.makeText(this,store.syncNotice,Toast.LENGTH_SHORT);syncToast.show();
+                        }
                     }
                 });
             } catch (org.json.JSONException | RuntimeException error) {
                 runOnUiThread(() -> {
                     reloading = false;
+                    loading.hide();
                     if (isDestroyed() || isFinishing()) return;
                     Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
                     if (error instanceof PrototypeStore.ApiFailure) {
@@ -120,5 +117,11 @@ public class MainActivity extends AppCompatActivity {
             }
         });
     }
-    @Override protected void onDestroy() { executor.shutdownNow(); super.onDestroy(); }
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);pushEvent=PushNotifications.clickEvent(intent,store);if(pushEvent!=null)reload();}
+    @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] grants){
+        super.onRequestPermissionsResult(request,permissions,grants);
+        if(request==PushNotifications.PERMISSION){if(grants.length>0&&grants[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)PushNotifications.sync(this,true);
+            else Toast.makeText(this,"Bạn có thể bật thông báo sau trong Cài đặt.",Toast.LENGTH_LONG).show();}
+    }
+    @Override protected void onDestroy() { if(syncToast!=null)syncToast.cancel(); executor.shutdownNow(); super.onDestroy(); }
 }
